@@ -66,7 +66,21 @@ async def get_profile(request: Request):
         return JSONResponse(status_code=401, content={"error": "Access token required"})
 
     token = auth_header[7:].strip()
-    return {"note": "token received, not yet verified", "token_preview": token[:10] + "..."}
+
+    try:
+        result = supabase.auth.get_user(token)
+    except Exception:
+        return JSONResponse(status_code=401, content={"error": "Invalid or expired token"})
+
+    if result is None or result.user is None:
+        return JSONResponse(status_code=401, content={"error": "Invalid or expired token"})
+
+    user = result.user
+    return {
+        "id": user.id,
+        "email": user.email,
+        "created_at": user.created_at.isoformat() if user.created_at else None,
+    }
 
 
 @app.get("/protected/dashboard")
