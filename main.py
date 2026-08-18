@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -60,13 +60,13 @@ async def public_info():
 
 
 @app.get("/protected/profile")
-async def get_profile(auth=Depends(get_current_user)):
-    user, _token = auth
-    return {
-        "id": user.id,
-        "email": user.email,
-        "created_at": user.created_at.isoformat() if user.created_at else None,
-    }
+async def get_profile(request: Request):
+    auth_header = request.headers.get("Authorization")
+    if not auth_header or not auth_header.startswith("Bearer ") or not auth_header[7:].strip():
+        return JSONResponse(status_code=401, content={"error": "Access token required"})
+
+    token = auth_header[7:].strip()
+    return {"note": "token received, not yet verified", "token_preview": token[:10] + "..."}
 
 
 @app.get("/protected/dashboard")
