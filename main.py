@@ -37,22 +37,22 @@ async def signup(payload: AuthCredentials):
         return JSONResponse(status_code=400, content={"error": str(e)})
     return JSONResponse(status_code=201, content={"user": result.user.model_dump(mode="json")})
 
-
 @app.post("/auth/login")
 async def login(payload: AuthCredentials):
     if not payload.email or not payload.password:
         return JSONResponse(status_code=400, content={"error": "email and password are required"})
+
     try:
         result = supabase.auth.sign_in_with_password(
             {"email": payload.email, "password": payload.password}
         )
     except Exception:
         return JSONResponse(status_code=401, content={"error": "Invalid login credentials"})
+
     return {
         "access_token": result.session.access_token,
         "refresh_token": result.session.refresh_token,
     }
-
 
 @app.get("/public/info")
 async def public_info():
