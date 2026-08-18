@@ -23,7 +23,7 @@ class AuthCredentials(BaseModel):
     email: str = ""
     password: str = ""
 
-@app.post("/auth/signup", status_code=201)
+@app.post("/auth/signup", status_code=201, summary="Create a new account")
 async def signup(payload: AuthCredentials):
     if not payload.email or not payload.password:
         return JSONResponse(status_code=400, content={"error": "email and password are required"})
@@ -33,7 +33,7 @@ async def signup(payload: AuthCredentials):
         return JSONResponse(status_code=400, content={"error": str(e)})
     return JSONResponse(status_code=201, content={"user": result.user.model_dump(mode="json")})
 
-@app.post("/auth/login")
+@app.post("/auth/login", summary="Authenticate and receive tokens")
 async def login(payload: AuthCredentials):
     if not payload.email or not payload.password:
         return JSONResponse(status_code=400, content={"error": "email and password are required"})
@@ -50,12 +50,12 @@ async def login(payload: AuthCredentials):
         "refresh_token": result.session.refresh_token,
     }
 
-@app.get("/public/info")
+@app.get("/public/info", summary="Public, unauthenticated data")
 async def public_info():
     return {"message": "Welcome stranger! This info is public."}
 
 
-@app.get("/protected/profile")
+@app.get("/protected/profile", summary="Get the current user's profile")
 async def get_profile(auth=Depends(get_current_user)):
     user, _token = auth
     return {
@@ -64,12 +64,12 @@ async def get_profile(auth=Depends(get_current_user)):
         "created_at": user.created_at.isoformat() if user.created_at else None,
     }
 
-@app.get("/protected/dashboard")
+@app.get("/protected/dashboard", summary="Second protected route (demonstrates reuse)")
 async def get_dashboard(auth=Depends(get_current_user)):
     user, _token = auth
     return {"message": f"Welcome to your dashboard, {user.email}."}
 
-@app.post("/auth/logout", status_code=204)
+@app.post("/auth/logout", status_code=204, summary="Invalidate the current session")
 async def logout(auth=Depends(get_current_user)):
     _user, token = auth
     try:
